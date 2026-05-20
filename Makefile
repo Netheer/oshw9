@@ -23,11 +23,13 @@ test: all
 
 clean:
 	rm -f $(BIN)
-	rm -f ext2_test.img
+
+distclean:
+	rm -f ext2_test*.img
 	rm -rf test_mnt
 
-valgrind: ext2stat ext2cat ext2ls
-	valgrind --leak-check=full ./ext2stat ext2.img 2
-	valgrind --leak-check=full ./ext2ls ext2.img 2
+valgrind: all test
+	valgrind --leak-check=full --error-exitcode=1 ./ext2stat $$(ls -t ext2_test_*.img | head -n 1) 2
+	valgrind --leak-check=full --error-exitcode=1 ./ext2ls $$(ls -t ext2_test_*.img | head -n 1) 2
 
-.PHONY: all clean valgrind test
+.PHONY: all clean test valgrind distclean

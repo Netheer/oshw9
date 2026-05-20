@@ -2,11 +2,15 @@
 
 set -e
 
-IMG="ext2_test.img"
+IMG="ext2_test_$(date +%Y%m%d_%H%M%S).img"
 MNT="test_mnt"
 
-rm -f "$IMG"
 mkdir -p "$MNT"
+
+if mountpoint -q "$MNT"; then
+    echo "$MNT is already mounted"
+    exit 1
+fi
 
 make
 
@@ -74,4 +78,5 @@ if ./ext2ls "$IMG" "$HELLO_INO" > /dev/null 2>&1; then
     exit 1
 fi
 
+echo "Image left at: $IMG"
 echo "All tests passed"
